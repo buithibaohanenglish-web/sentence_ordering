@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Sentence Ordering Exercise</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+    }
+    .exercise {
+      background: #fff;
+      padding: 15px;
+      margin-bottom: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .words, .answer-area {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .word {
+      padding: 8px 12px;
+      background: #e0e7ff;
+      border-radius: 6px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .answer-area {
+      min-height: 40px;
+      border: 2px dashed #ccc;
+      padding: 10px;
+    }
+    .buttons {
+      margin-top: 10px;
+    }
+    button {
+      margin-right: 6px;
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+    .result {
+      margin-top: 8px;
+      font-weight: bold;
+    }
+    .correct { color: green; }
+    .incorrect { color: red; }
+  </style>
+</head>
+<body>
+
+<h1>Arrange the Words to Make a Complete Sentence</h1>
+<p style="text-align:center">Scan the QR code to do this exercise at home</p>
+<div id="qrcode" style="display:flex;justify-content:center;margin-bottom:20px;"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+  // CHANGE THIS URL after uploading the HTML file online (Google Drive, school website, etc.)
+  const exerciseURL = "https://your-link-here";
+  new QRCode(document.getElementById("qrcode"), {
+    text: exerciseURL,
+    width: 150,
+    height: 150
+  });
+</script>
+
+<div id="container"></div>
+
+<script>
+const exercises = [
+  {
+    words: ["would like","is","to join","in the city.","A volunteer activity","I","a tree-planting campaign"],
+    answer: "A volunteer activity I would like to join is a tree-planting campaign in the city."
+  },
+  {
+    words: ["aims","reduce","This activity","to increase","green spaces","and","air pollution."],
+    answer: "This activity aims to increase green spaces and reduce air pollution."
+  },
+  {
+    words: ["along streets,","Volunteers","in parks,","young trees","to plant","work in groups","and in schoolyards."],
+    answer: "Volunteers work in groups to plant young trees along streets, in parks, and in schoolyards."
+  },
+  {
+    words: ["also","We","water the trees,","about","clean the area,","and teach local people"],
+    answer: "We also water the trees, clean the area, and teach local people about"
+  },
+  {
+    words: ["the importance","the environment","protecting","of"],
+    answer: "the importance of protecting the environment."
+  },
+  {
+    words: ["by","improving air quality,","the community","for everyone.","creating a cleaner living space","benefits","This activity","reducing heat,"],
+    answer: "This activity benefits the community by improving air quality, reducing heat, and creating a cleaner living space for everyone."
+  },
+  {
+    words: ["encourages","a more eco-friendly way.","people","In addition,","to live in","it"],
+    answer: "In addition, it encourages people to live in a more eco-friendly way."
+  },
+  {
+    words: ["it","the chance,","I","I will definitely","have","If","both people and nature.","join this activity","because","helps"],
+    answer: "If I have the chance, I will definitely join this activity because it helps both people and nature."
+  }
+];
+
+const container = document.getElementById("container");
+
+exercises.forEach((ex, index) => {
+  const div = document.createElement("div");
+  div.className = "exercise";
+
+  div.innerHTML = `
+    <h3>Sentence ${index + 1}</h3>
+    <div class="words"></div>
+    <div class="answer-area"></div>
+    <div class="buttons">
+      <button onclick="backWord(${index})">Back</button>
+      <button onclick="resetSentence(${index})">Reset</button>
+      <button onclick="checkAnswer(${index})">Check</button>
+      <button onclick="showAnswer(${index})">Show Answer</button>
+    </div>
+    <div class="result" id="result-${index}"></div>
+  `;
+
+  container.appendChild(div);
+
+  const wordsDiv = div.querySelector('.words');
+  ex.words.forEach(word => {
+    const span = document.createElement('span');
+    span.className = 'word';
+    span.textContent = word;
+    span.onclick = () => moveWord(span, index);
+    wordsDiv.appendChild(span);
+  });
+});
+
+function moveWord(word, idx) {
+  const exDiv = container.children[idx];
+  exDiv.querySelector('.answer-area').appendChild(word);
+}
+
+function backWord(idx) {
+  const exDiv = container.children[idx];
+  const answerArea = exDiv.querySelector('.answer-area');
+  const wordsDiv = exDiv.querySelector('.words');
+  if (answerArea.lastChild) {
+    wordsDiv.appendChild(answerArea.lastChild);
+  }
+}
+
+function resetSentence(idx) {
+  const exDiv = container.children[idx];
+  const answerArea = exDiv.querySelector('.answer-area');
+  const wordsDiv = exDiv.querySelector('.words');
+  while (answerArea.firstChild) {
+    wordsDiv.appendChild(answerArea.firstChild);
+  }
+  document.getElementById(`result-${idx}`).textContent = "";
+}
+
+function checkAnswer(idx) {
+  const exDiv = container.children[idx];
+  const answerArea = exDiv.querySelector('.answer-area');
+  const userAnswer = Array.from(answerArea.children).map(w => w.textContent).join(' ');
+  const result = document.getElementById(`result-${idx}`);
+
+  if (userAnswer.trim() === exercises[idx].answer.trim()) {
+    result.textContent = "Correct!";
+    result.className = "result correct";
+  } else {
+    result.textContent = "Incorrect. Try again.";
+    result.className = "result incorrect";
+  }
+}
+
+function showAnswer(idx) {
+  const result = document.getElementById(`result-${idx}`);
+  result.textContent = exercises[idx].answer;
+  result.className = "result";
+}
+</script>
+
+</body>
+</html>
